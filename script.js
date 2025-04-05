@@ -150,5 +150,5 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
         // Auto-refresh every 5 minutes
-        setTimeout(() => location.reload(), 300000);
+        //setTimeout(() => location.reload(), 300000);
 });
