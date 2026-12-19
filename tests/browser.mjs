@@ -43,7 +43,11 @@ async function setup(width, height, options = {}) {
   });
   return page;
 }
-async function visit(page, target = url) {
+async function visit(page, target = url, ordinary = true) {
+  if (ordinary) {
+    const { month, day } = gift.birthday;
+    await page.clock.setFixedTime(new Date(Date.UTC(2028, month - 1, day - 1, 12)));
+  }
   await page.goto(target);
   await page.waitForSelector('.actions');
   await page.evaluate(() => document.fonts.ready);
@@ -195,20 +199,31 @@ try {
   const available = ['song', 'video'].filter(type => selections[type]);
   for (const type of available) {
     await page.click('[data-player="' + type + '"]');
-    await page.frameLocator('#player iframe').getByText('Test player').waitFor();
+    const local = type === 'song' ? '#player audio' : '#player video';
+    await page.waitForSelector(local);
     assert.equal(await page.locator('#music').getAttribute('aria-pressed'), 'false');
-    const media = await page.evaluate(type => gift.media[type], type);
-    assert.equal(requests.at(-1), media.player);
-    assert.equal(await page.locator('#external').getAttribute('href'), media.link);
-    assert.ok(!media.player.includes('autoplay=1'));
-    await page.click('#media button');
+    assert.equal(await page.locator('iframe, [target="_blank"]').count(), 0);
+    await check(page, type + ' dialog');
+    const item = selections[type];
+    if (item.player) {
+      await page.click('#switch-player');
+      await page.frameLocator('#player iframe').getByText('Test player').waitFor();
+      assert.equal(requests.at(-1), item.player);
+      const sandbox = await page.locator('#player iframe').getAttribute('sandbox');
+      assert.ok(sandbox && !/allow-popups|allow-top-navigation/.test(sandbox));
+      assert.ok(!item.player.includes('autoplay=1'));
+      await page.click('#switch-player');
+      await page.waitForSelector(local);
+      assert.equal(await page.locator('iframe').count(), 0);
+    }
+    await page.click('#media form button');
     await page.waitForFunction(() => !document.querySelector('iframe'));
   }
   await page.click('nav a[href="#home"]');
   await page.click('nav a[href="#wishes"]');
   await page.click('.brand');
   await page.waitForSelector('nav a[href="#home"][aria-current]');
-  assert.equal(requests.length, available.length);
+  assert.equal(requests.length, available.filter(type => selections[type].player).length);
   await page.close();
   console.log('Navigation, dialogs, gallery, music position and player lifecycle passed');
 
@@ -219,18 +234,25 @@ try {
     await route.fulfill({ contentType: 'application/javascript',
       body: script + '\ngift.showMilliseconds = true; gift.birthday = { month: 4, day: 7 };' });
   });
-  await visit(special);
+  await visit(special, url, false);
   await special.waitForSelector('#fractions');
   assert.ok(await special.evaluate(() => document.getAnimations().length > 0));
   await special.clock.fastForward(5000);
   await special.waitForSelector('#birthday.today', { state: 'attached' });
   assert.equal(await special.locator('#clock').isVisible(), false);
   assert.equal(await special.textContent('#occasion'), copy.celebration.replaceAll('{name}', () => name));
+  if (selections.video) {
+    await special.waitForSelector('#premiere');
+    await special.waitForFunction(() => document.querySelector('#preview').currentTime > .1);
+    assert.ok(await special.locator('#preview').evaluate(video => video.muted));
+  }
   await special.click('#blow');
   await special.waitForSelector('.cake i', { state: 'attached' });
   await special.waitForSelector('.cake i', { state: 'detached' });
   await special.clock.fastForward(86400000);
   await special.waitForSelector('#clock');
+  assert.equal(await special.locator('#preview').getAttribute('src'), null);
+  assert.equal(await special.locator('#reveal').isVisible(), false);
   await special.close();
   console.log('Midnight rollover, celebration and animation cleanup passed');
 
