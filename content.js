@@ -30,6 +30,7 @@ globalThis.gift = {
     src: 'assets/images/cover.jpg',
     small: 'assets/images/cover-small.jpg',
     mobile: 'assets/images/cover-mobile.jpg',
+    mobileAvif: 'assets/images/cover-mobile.avif',
     alt: 'A sprig of rosemary tucked into a crimson wax seal on a handwritten letter, surrounded by roses.'
   },
   wishes: [

@@ -41,7 +41,7 @@ photos: [
 ]
 ```
 
-The first photo becomes the cover portrait. The stationery cover returns when the portrait cannot load. `thumb`, `mobile`, `small` and `position` are optional. The full-screen viewer fits the complete source image. A failed thumbnail falls back to the full image. Set `photos` back to `[]` to restore the stationery cover. The social preview uses the stationery artwork to keep family photos out of link previews. The `R` seal is part of the artwork. If you change initials, replace `assets/monogram.svg` and the cover artwork too.
+The first photo becomes the cover portrait. The stationery cover returns when the portrait cannot load. `thumb`, `mobile`, `mobileAvif`, `small` and `position` are optional. Use `mobileAvif` for a compact AVIF version with `mobile` as its fallback. The full-screen viewer fits the complete source image. A failed thumbnail falls back to the full image. Set `photos` back to `[]` to restore the stationery cover. The social preview uses the stationery artwork to keep family photos out of link previews. The `R` seal is part of the artwork. If you change initials, replace `assets/monogram.svg` and the cover artwork too.
 
 **Privacy**
 

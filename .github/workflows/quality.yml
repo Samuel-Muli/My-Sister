@@ -30,19 +30,9 @@ jobs:
           node tools/build.mjs
       - name: Install test tools
         run: |
-          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.56.1 axe-core@4.11.0 lighthouse@13.0.1 sharp@0.34.5
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.56.1 axe-core@4.11.0 lighthouse@13.0.1
           echo "BROWSER_BIN=$(command -v google-chrome)" >> "$GITHUB_ENV"
           python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/http.log" 2>&1 &
-      - name: Evaluate a compact mobile cover
-        run: |
-          node --input-type=module <<'IMAGE'
-          import sharp from 'sharp';
-          const buffer = await sharp('assets/images/cover-mobile.jpg').avif({quality:52, effort:6}).toBuffer();
-          console.log('Mobile AVIF', buffer.length);
-          console.log('::group::Mobile cover');
-          for (const chunk of buffer.toString('base64').match(/.{1,3000}/g)) console.log('ENCODED=' + chunk);
-          console.log('::endgroup::');
-          IMAGE
       - name: Chromium, keyboard and axe
         id: chrome
         run: node tests/browser.mjs chromium
@@ -56,7 +46,7 @@ jobs:
         run: |
           mkdir -p reports
           npx lighthouse http://127.0.0.1:4173/dist/ --quiet --chrome-flags="--headless --no-sandbox" --output=json --output-path=reports/lighthouse.json
-          node -e "const r=require('./reports/lighthouse.json'); console.log('Mobile LCP',r.audits['largest-contentful-paint'].displayValue); console.log('Paint breakdown',JSON.stringify(r.audits['lcp-breakdown-insight']?.details || {}).slice(0,1100)); for (const c of Object.values(r.categories)) console.log(c.title, c.score, c.auditRefs.filter(a=>a.weight && r.audits[a.id].score<0.9 && r.audits[a.id].score!==null).map(a=>a.id))"
+          node -e "const r=require('./reports/lighthouse.json'); console.log('Mobile LCP',r.audits['largest-contentful-paint'].displayValue); for (const c of Object.values(r.categories)) console.log(c.title, c.score, c.auditRefs.filter(a=>a.weight && r.audits[a.id].score<0.9 && r.audits[a.id].score!==null).map(a=>a.id))"
       - name: Save the checked static release
         uses: actions/upload-artifact@v6
         with:

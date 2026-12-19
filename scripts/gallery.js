@@ -8,6 +8,16 @@ globalThis.setupGallery = function setupGallery(collections, openDialog) {
   let current;
   let touch;
 
+  // Keep the prints out of the initial request queue until they approach the viewport.
+  const queue = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      queue.unobserve(target);
+      target.src = target.dataset.src;
+      delete target.dataset.src;
+    }
+  }, { rootMargin: '140px 0px' }) : null;
+
   function imageFor(item, thumbnail) {
     const image = new Image();
     image.alt = item.alt;
@@ -29,7 +39,13 @@ globalThis.setupGallery = function setupGallery(collections, openDialog) {
       image.replaceWith(fallback);
     });
     if (thumbnail && item.thumb) image.dataset.preview = 'true';
-    image.src = (thumbnail && item.thumb) || item.src;
+    const src = (thumbnail && item.thumb) || item.src;
+    if (thumbnail && queue) {
+      image.dataset.src = src;
+      queue.observe(image);
+    } else {
+      image.src = src;
+    }
     return image;
   }
 

@@ -23,9 +23,18 @@
 
     const art = $('#art');
     const image = art.querySelector('img');
-    const [mobile, small] = art.querySelectorAll('source');
+    const [mobile, small] = art.querySelectorAll('source:not([type])');
+    const compact = art.querySelector('source[type="image/avif"]') || document.createElement('source');
     function setCover(entry) {
       art.classList.toggle('portrait', entry !== cover);
+      if (entry.mobileAvif) {
+        compact.type = 'image/avif';
+        compact.media = mobile.media;
+        if (compact.srcset !== entry.mobileAvif) compact.srcset = entry.mobileAvif;
+        if (!compact.isConnected) mobile.before(compact);
+      } else {
+        compact.remove();
+      }
       if (mobile.srcset !== (entry.mobile || entry.src)) mobile.srcset = entry.mobile || entry.src;
       if (small.srcset !== (entry.small || entry.src)) small.srcset = entry.small || entry.src;
       if (image.getAttribute('src') !== entry.src) image.src = entry.src;
@@ -33,8 +42,13 @@
       image.style.objectPosition = entry.position || '';
     }
     image.addEventListener('error', () => {
-      if (art.classList.contains('portrait')) setCover(cover);
-      else art.hidden = true;
+      if (compact.isConnected && image.currentSrc.endsWith(compact.srcset)) {
+        compact.remove(); // Retry the same crop in JPEG.
+      } else if (art.classList.contains('portrait')) {
+        setCover(cover);
+      } else {
+        art.hidden = true;
+      }
     });
     setCover(photos[0] || cover);
     if (image.complete && !image.naturalWidth) image.dispatchEvent(new Event('error'));

@@ -81,6 +81,11 @@ try {
     await shot(page, 'cover-' + width);
     if (width === 390) {
       await check(page, 'phone');
+      const source = await page.locator('#art img').evaluate(img => img.currentSrc);
+      console.log('Phone cover', source.split('/').pop());
+      if (!photos.length) {
+        assert.equal(await page.locator('#wishes img[src]').count(), 0, 'Prints should wait below the fold');
+      }
       await page.tap(photos.length ? '.actions [data-letter]' : '#seal');
       await page.waitForSelector('#letter[open]');
       await page.tap('#letter button');
@@ -164,7 +169,7 @@ try {
   await page.keyboard.press('Escape');
   for (const print of await page.locator('.print').all()) {
     await print.scrollIntoViewIfNeeded();
-    await print.locator('img').evaluate(image => image.decode());
+    await print.locator('img[src]').evaluate(image => image.decode());
     await print.click();
     await page.waitForFunction(() => document.querySelector('#frame img')?.naturalWidth > 0);
     await page.click('#viewer form button');
@@ -228,6 +233,18 @@ try {
   await special.waitForSelector('#clock');
   await special.close();
   console.log('Midnight rollover, celebration and animation cleanup passed');
+
+  if (!photos.length && globalThis.gift.cover.mobileAvif) {
+    const retry = await setup(390, 844);
+    await retry.route('**/*.avif', route => route.fulfill({ contentType: 'image/avif', body: 'corrupt' }));
+    await visit(retry);
+    await retry.waitForFunction(() => {
+      const cover = document.querySelector('#art img');
+      return cover.naturalWidth && cover.currentSrc.endsWith(gift.cover.mobile);
+    });
+    await retry.close();
+    console.log('Mobile image fallback passed');
+  }
 
   const album = await setup(960, 750);
   await album.route('**/content.js', async route => {

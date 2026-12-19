@@ -31,7 +31,7 @@ for (const image of [cover, ...wishes, ...photos]) {
   if (!image.alt?.trim() || !image.src || (image !== cover && (!image.title || !image.caption))) {
     throw Error('Each image needs src and alt. Give each gallery item a title and caption.');
   }
-  for (const path of [image.src, image.mobile, image.small, image.thumb].filter(Boolean)) {
+  for (const path of [image.src, image.mobile, image.mobileAvif, image.small, image.thumb].filter(Boolean)) {
     if (!/^assets\/[a-zA-Z0-9_./-]+\.(jpe?g|png|webp|avif)$/i.test(path)) {
       throw Error('Use local image files under assets/ with URL-safe names.');
     }
@@ -64,6 +64,8 @@ html = html
   .replace('<div id="art">', photos.length ? '<div id="art" class="portrait">' : '<div id="art">')
   .replace(/<picture>[\s\S]+?<\/picture>/, () =>
     '<picture>\n' +
+    (hero.mobileAvif ? '          <source media="(max-width: 720px)" type="image/avif" srcset="' +
+      hero.mobileAvif + '">\n' : '') +
     '        <source media="(max-width: 720px)" srcset="' + (hero.mobile || hero.src) + '">\n' +
     '        <source media="(max-width: 1200px)" srcset="' + (hero.small || hero.src) + '">\n' +
     '        <img src="' + hero.src + '" width="1672" height="941" fetchpriority="high" alt="' +
