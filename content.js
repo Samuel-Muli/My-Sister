@@ -2,6 +2,7 @@
 globalThis.gift = {
   name: 'Rosemary',
   birthday: { month: 4, day: 7 }, // Local calendar date. No birth year is needed.
+  showMilliseconds: false, // Opt in to the original fine-grained timer.
   copy: {
     brand: 'For my sister',
     greeting: 'Dear',
@@ -21,7 +22,7 @@ globalThis.gift = {
     'I could have written “Happy Birthday” and left it there. But then I’d have missed the chance to tell you how glad I am that you’re my sister.',
     'I hope the year ahead gives you the kind of laughter that makes it hard to finish a sentence. I hope you find time for the things you love, even on the busiest days.',
     'And on an ordinary day, long after the candles are out, I hope you come back to this little letter and read the part I mean most.',
-    'I love you, {name}. I’m so grateful for you.'
+    'I love you. I’m so grateful for you. Happy Birthday, {name}!'
   ],
 
   // Still lifes for the wishes. These are illustrations, separate from the family album.

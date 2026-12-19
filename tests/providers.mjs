@@ -12,12 +12,16 @@ try {
     if (!await trigger.isVisible()) continue;
     await trigger.click();
     const frame = page.frameLocator('#player iframe');
+    const embed = await page.locator('#player iframe').getAttribute('src');
+    const probe = await page.request.get(embed, { timeout: 8000 }).catch(() => null);
+    console.log('Provider', type, 'embed HTTP', probe?.status() || 'unavailable');
     const link = await page.locator('#external').getAttribute('href');
     const response = await page.request.get(link, { timeout: 9000 }).catch(() => null);
     console.log('Provider', type, 'direct link HTTP', response?.status() || 'unavailable');
     try {
       const play = frame.locator('button.ytp-large-play-button, button[aria-label^="Play"], ' +
-        'button[title^="Play"], .play, #play, .fa-play, .jp-play').first();
+        'button[title^="Play"], .play, #play, .fa-play, .jp-play, [class*="play-btn"], [id*="play-button"]').first();
+      await play.waitFor({ state: 'visible', timeout: 3500 }).catch(() => {});
       if (await play.isVisible()) await play.click();
       const media = frame.locator('video, audio').first();
       await media.waitFor({ state: 'attached' });
@@ -32,6 +36,14 @@ try {
     } catch {
       console.log('Provider', type, 'playback could not be verified in this browser.');
     } finally {
+      const issue = await frame.locator('body').evaluate(body => {
+        const content = body.innerText;
+        if (/not a bot|sign in to confirm|captcha/i.test(content)) return 'verification required';
+        if (/error 153/i.test(content)) return 'embed referrer rejected';
+        if (/unavailable|not found|no longer available/i.test(content)) return 'content unavailable';
+        return body.querySelector('button, [role="button"], audio, video') ? 'player present' : 'no native controls detected';
+      }, undefined, { timeout: 2000 }).catch(() => 'frame unavailable');
+      console.log('Provider', type, issue);
       await page.locator('#media button').click();
     }
   }

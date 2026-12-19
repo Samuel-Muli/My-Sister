@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import '../scripts/calendar.js';
-import '../content.js';
 
-const check = date => birthdayAt(date, gift.birthday);
+
+const check = date => birthdayAt(date, { month: 4, day: 7 });
 test('count down to local midnight without showing zero too early', () => {
   assert.deepEqual(check(new Date(2026, 3, 5, 20, 14, 8)).parts, [1, 3, 45, 52]);
   assert.deepEqual(check(new Date(2026, 3, 6, 23, 59, 59, 999)).parts, [0, 0, 0, 1]);
+});
+test('optional fine timer keeps milliseconds in sync', () => {
+  const before = new Date(2027, 3, 6, 23, 59, 59, 983);
+  assert.deepEqual(birthdayAt(before, { month: 4, day: 7 }, true).parts, [0, 0, 0, 0, 17]);
 });
 test('celebrate for the entire local birthday, including leap years', () => {
   for (const year of [2025, 2026, 2028, 2030]) {

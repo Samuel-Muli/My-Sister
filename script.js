@@ -2,7 +2,7 @@
   'use strict';
   const $ = selector => document.querySelector(selector);
   const all = selector => [...document.querySelectorAll(selector)];
-  const { name, copy, photos, cover, wishes, media, birthday } = window.gift;
+  const { name, copy, photos, cover, wishes, media, birthday, letter, showMilliseconds } = window.gift;
   const fill = text => text.replaceAll('{name}', () => name);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia('(max-width: 800px)');
@@ -15,7 +15,7 @@
     $('#name').textContent = name;
     $('h1 em').style.setProperty('--letters', Math.max(8, name.length));
     all('[data-copy]').forEach(el => { el.textContent = fill(copy[el.dataset.copy]); });
-    for (const line of gift.letter) {
+    for (const line of letter) {
       const paragraph = document.createElement('p');
       paragraph.textContent = fill(line);
       $('#writing').append(paragraph);
@@ -38,7 +38,7 @@
     });
     setCover(photos[0] || cover);
     if (image.complete && !image.naturalWidth) image.dispatchEvent(new Event('error'));
-    for (const element of [nav, $('.tools'), $('.actions'), $('#birthday')]) {
+    for (const element of [$('#seal'), nav, $('.tools'), $('.actions'), $('#birthday')]) {
       element.hidden = false;
     }
   }
@@ -151,7 +151,12 @@
       clearTimeout(timeout);
       if (document.hidden) return;
       const now = new Date();
-      const state = birthdayAt(now, birthday);
+      const fine = Boolean(showMilliseconds) && !motion.matches;
+      const state = birthdayAt(now, birthday, fine);
+      if ($('#fractions').hidden === fine) {
+        $('#fractions').hidden = !fine;
+        $('#clock').classList.toggle('fine', fine);
+      }
       if (celebrating !== state.celebrating) {
         celebrating = state.celebrating;
         $('#clock').hidden = celebrating;
@@ -162,11 +167,12 @@
       }
       if (!celebrating) {
         state.parts.forEach((value, i) => {
-          const label = String(value).padStart(2, '0');
+          const label = String(value).padStart(i === 4 ? 3 : 2, '0');
           if (units[i].textContent !== label) units[i].textContent = label;
         });
       }
-      timeout = setTimeout(tick, (celebrating ? 60000 - now.getSeconds() * 1000 : 1000) - now.getMilliseconds());
+      const interval = celebrating ? 60000 : (fine ? 100 : 1000);
+      timeout = setTimeout(tick, interval - now.getTime() % interval);
     }
     document.addEventListener('visibilitychange', tick);
     window.addEventListener('pageshow', tick);

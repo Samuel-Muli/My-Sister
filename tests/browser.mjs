@@ -77,6 +77,9 @@ try {
     await shot(page, 'cover-' + width);
     if (width === 390) {
       await check(page, 'phone');
+      await page.tap('#seal');
+      await page.waitForSelector('#letter[open]');
+      await page.tap('#letter button');
       await page.tap('.menu');
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('nav').isVisible(), false);
@@ -131,6 +134,9 @@ try {
   await check(page, 'letter');
   await page.keyboard.press('Escape');
   assert.equal(await page.evaluate(() => document.activeElement.matches('.actions button')), true);
+  await page.click('#seal');
+  await page.waitForSelector('#letter[open]');
+  await page.keyboard.press('Escape');
   await page.click('nav [data-letter]');
   await page.click('#letter button');
   await page.click('.actions a');
@@ -193,7 +199,13 @@ try {
 
   const special = await setup(1280, 800, { reducedMotion: 'no-preference' });
   await special.clock.install({ time: new Date('2027-04-06T23:59:57+03:00') });
+  await special.route('**/content.js', async route => {
+    const script = await readFile('dist/content.js', 'utf8');
+    await route.fulfill({ contentType: 'application/javascript',
+      body: script + '\ngift.showMilliseconds = true; gift.birthday = { month: 4, day: 7 };' });
+  });
   await visit(special);
+  await special.waitForSelector('#fractions');
   assert.ok(await special.evaluate(() => document.getAnimations().length > 0));
   await special.clock.fastForward(5000);
   await special.waitForSelector('#birthday.today', { state: 'attached' });
@@ -227,6 +239,14 @@ try {
   await album.keyboard.press('Escape');
   await album.close();
   console.log('Optional album, thumbnail recovery and unavailable image passed');
+
+  const fallback = await setup(390, 844, { javaScriptEnabled: false });
+  await fallback.goto(url);
+  assert.ok(await fallback.locator('noscript').first().isVisible() ||
+    (await fallback.locator('#home').innerText()).includes('Wishing you'));
+  assert.equal(await fallback.locator('#seal').isVisible(), false);
+  await fallback.close();
+  console.log('No-script fallback passed');
 
   const local = await setup(1024, 768);
   await visit(local, pathToFileURL(process.cwd() + '/index.html').href);

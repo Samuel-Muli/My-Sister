@@ -67,12 +67,15 @@
 
   <main>
     <section id="home" class="cover" aria-labelledby="greeting" tabindex="-1">
-      <picture id="art">
-        <source media="(max-width: 720px)" srcset="assets/images/cover-mobile.jpg">
-        <source media="(max-width: 1200px)" srcset="assets/images/cover-small.jpg">
-        <img src="assets/images/cover.jpg" width="1672" height="941" fetchpriority="high"
-          alt="A rosemary sprig tucked beneath a wax seal on an ivory envelope.">
-      </picture>
+      <div id="art">
+        <picture>
+          <source media="(max-width: 720px)" srcset="assets/images/cover-mobile.jpg">
+          <source media="(max-width: 1200px)" srcset="assets/images/cover-small.jpg">
+          <img src="assets/images/cover.jpg" width="1672" height="941" fetchpriority="high"
+            alt="A rosemary sprig tucked beneath a wax seal on an ivory envelope.">
+        </picture>
+        <button type="button" hidden id="seal" data-letter aria-label="Open the sealed letter" aria-haspopup="dialog"></button>
+      </div>
       <div class="dedication">
         <p class="eyebrow date"><span data-date>07 April</span> <i></i> A birthday letter</p>
         <h1 id="greeting"><span data-copy="greeting">Dear</span> <em><span id="name">Rosemary</span>,</em></h1>
@@ -118,6 +121,7 @@
       <h2 id="occasion" aria-live="polite"></h2>
       <div id="clock" role="timer" aria-label="Time until the birthday">
         <span><b></b>Days</span><span><b></b>Hours</span><span><b></b>Minutes</span><span><b></b>Seconds</span>
+        <span id="fractions" hidden><b></b>ms</span>
       </div>
       <div id="wish-area">
         <button class="primary" id="blow" type="button">Make a wish</button>

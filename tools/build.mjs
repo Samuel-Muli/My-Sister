@@ -61,8 +61,9 @@ html = html
   .replace(/<noscript>[\s\S]*?<\/noscript>/, () => '<noscript>' +
     wishes.map(item => '<p>' + escape(item.caption) + '</p>').join('') +
     '<p>Turn on JavaScript to open your letter and hear the music.</p></noscript>')
-  .replace(/<picture id="art">[\s\S]+?<\/picture>/, () =>
-    '<picture id="art"' + (photos.length ? ' class="portrait"' : '') + '>\n' +
+  .replace('<div id="art">', photos.length ? '<div id="art" class="portrait">' : '<div id="art">')
+  .replace(/<picture>[\s\S]+?<\/picture>/, () =>
+    '<picture>\n' +
     '        <source media="(max-width: 720px)" srcset="' + (hero.mobile || hero.src) + '">\n' +
     '        <source media="(max-width: 1200px)" srcset="' + (hero.small || hero.src) + '">\n' +
     '        <img src="' + hero.src + '" width="1672" height="941" fetchpriority="high" alt="' +

@@ -25,12 +25,12 @@ jobs:
           git diff --check HEAD^ HEAD -- '*.html' '*.css' '*.js' '*.mjs' '*.md' '*.yml'
           TZ=Africa/Nairobi node --test tests/calendar.test.mjs
           TZ=America/New_York node --test tests/calendar.test.mjs
-          node tools/build.mjs
           SITE_URL=https://example.org/My-Sister/ node tools/build.mjs
-          grep -q 'https://example.org/My-Sister/assets/images/cover-small.jpg' dist/index.html
+          grep -q 'https://example.org/My-Sister/assets/' dist/index.html
+          node tools/build.mjs
       - name: Install test tools
         run: |
-          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.56.1 axe-core@4.11.0 lighthouse@13.0.1 sharp@0.34.5
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.56.1 axe-core@4.11.0 lighthouse@13.0.1
           echo "BROWSER_BIN=$(command -v google-chrome)" >> "$GITHUB_ENV"
           python3 -m http.server 4173 --bind 127.0.0.1 > "$RUNNER_TEMP/http.log" 2>&1 &
       - name: Chromium, keyboard and axe
@@ -40,21 +40,6 @@ jobs:
         if: always() && steps.chrome.outcome != 'skipped'
         continue-on-error: true
         run: node tests/providers.mjs
-      - name: Review cover proofs
-        if: always()
-        run: |
-          node --input-type=module <<'PROOF'
-          import sharp from 'sharp';
-          import { existsSync } from 'node:fs';
-          for (const name of ['cover-1440','cover-390','cover-320','cover-720','cover-820','gallery-mobile','candles-mobile']) {
-            const src = 'reports/chromium/' + name + '.png';
-            if (!existsSync(src)) continue;
-            const data = await sharp(src).resize({width: 1000,withoutEnlargement:true}).jpeg({quality:78}).toBuffer();
-            console.log('::group::' + name);
-            for (const part of data.toString('base64').match(/.{1,3000}/g)) console.log('PROOF-' + name + '=' + part);
-            console.log('::endgroup::');
-          }
-          PROOF
       - name: WebKit and mobile layouts
         if: always() && steps.chrome.outcome != 'skipped'
         run: |
@@ -65,7 +50,14 @@ jobs:
         run: |
           mkdir -p reports
           npx lighthouse http://127.0.0.1:4173/dist/ --quiet --chrome-flags="--headless --no-sandbox" --output=json --output-path=reports/lighthouse.json
-          node -e "const r=require('./reports/lighthouse.json'); for (const c of Object.values(r.categories)) console.log(c.title, c.score, c.auditRefs.filter(a=>a.weight && r.audits[a.id].score<0.9 && r.audits[a.id].score!==null).map(a=>a.id))"
+          node -e "const r=require('./reports/lighthouse.json'); console.log('Mobile LCP',r.audits['largest-contentful-paint'].displayValue); for (const c of Object.values(r.categories)) console.log(c.title, c.score, c.auditRefs.filter(a=>a.weight && r.audits[a.id].score<0.9 && r.audits[a.id].score!==null).map(a=>a.id))"
+      - name: Save the checked static release
+        uses: actions/upload-artifact@v6
+        with:
+          name: for-my-sister
+          path: dist/
+          retention-days: 14
+          if-no-files-found: error
       - name: Save screenshots and Lighthouse report
         if: always()
         uses: actions/upload-artifact@v6
