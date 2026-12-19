@@ -405,7 +405,7 @@ iframe.song { height: 145px; }
 @keyframes glow { from { opacity: .65; } to { opacity: 1; } }
 
 @media (min-width: 721px) and (max-aspect-ratio: 5/4) {
-  .cover { min-height: min(86svh, 62rem); padding-left: 6vw; }
+  .cover { min-height: calc(100svh - var(--bar)); padding-left: 6vw; }
   #art img { object-position: 61% center; }
   #art::after { background: linear-gradient(90deg, #fff4e6 10%, #fff4e6df 36%, transparent 67%); }
   .actions { flex-direction: column; align-items: flex-start; }
@@ -477,7 +477,7 @@ iframe.song { height: 145px; }
   .brand { font-size: 1.48rem; gap: .25rem; }
   .tools { gap: .1rem; }
   .music { padding-inline: .68rem; font-size: .75rem; }
-  .actions { gap: .6rem; font-size: .8rem; }
+  .actions { gap: 1rem; font-size: .8rem; }
   .primary { padding-inline: 1rem; }
   .actions svg { width: 1.1rem; }
   footer { flex-wrap: wrap; }

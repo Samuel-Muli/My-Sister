@@ -14,6 +14,7 @@ globalThis.setupGallery = function setupGallery(collections, openDialog) {
     image.decoding = 'async';
     if (thumbnail) {
       image.loading = 'lazy';
+      image.fetchPriority = 'low';
       image.style.objectPosition = item.position || 'center';
     }
     image.addEventListener('error', () => {

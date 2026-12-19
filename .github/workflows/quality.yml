@@ -9,14 +9,14 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
           fetch-depth: 2
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Inspect checkout, test calendar and build
@@ -36,16 +36,20 @@ jobs:
       - name: Chromium, keyboard and axe
         id: chrome
         run: node tests/browser.mjs chromium
+      - name: Check original player availability
+        if: always() && steps.chrome.outcome != 'skipped'
+        continue-on-error: true
+        run: node tests/providers.mjs
       - name: Review cover proofs
         if: always()
         run: |
           node --input-type=module <<'PROOF'
           import sharp from 'sharp';
           import { existsSync } from 'node:fs';
-          for (const name of ['cover-1440','cover-390','wishes','birthday','letter','cover-768']) {
+          for (const name of ['cover-1440','cover-390','cover-320','cover-720','cover-820','gallery-mobile','candles-mobile']) {
             const src = 'reports/chromium/' + name + '.png';
             if (!existsSync(src)) continue;
-            const data = await sharp(src).resize({width: 850,withoutEnlargement:true}).jpeg({quality:65}).toBuffer();
+            const data = await sharp(src).resize({width: 1000,withoutEnlargement:true}).jpeg({quality:78}).toBuffer();
             console.log('::group::' + name);
             for (const part of data.toString('base64').match(/.{1,3000}/g)) console.log('PROOF-' + name + '=' + part);
             console.log('::endgroup::');
@@ -64,7 +68,7 @@ jobs:
           node -e "const r=require('./reports/lighthouse.json'); for (const c of Object.values(r.categories)) console.log(c.title, c.score, c.auditRefs.filter(a=>a.weight && r.audits[a.id].score<0.9 && r.audits[a.id].score!==null).map(a=>a.id))"
       - name: Save screenshots and Lighthouse report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: keepsake-review
           path: reports/

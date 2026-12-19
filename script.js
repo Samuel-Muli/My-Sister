@@ -26,9 +26,9 @@
     const [mobile, small] = art.querySelectorAll('source');
     function setCover(entry) {
       art.classList.toggle('portrait', entry !== cover);
-      mobile.srcset = entry.mobile || entry.src;
-      small.srcset = entry.small || entry.src;
-      image.src = entry.src;
+      if (mobile.srcset !== (entry.mobile || entry.src)) mobile.srcset = entry.mobile || entry.src;
+      if (small.srcset !== (entry.small || entry.src)) small.srcset = entry.small || entry.src;
+      if (image.getAttribute('src') !== entry.src) image.src = entry.src;
       image.alt = entry.alt;
       image.style.objectPosition = entry.position || '';
     }
@@ -37,6 +37,7 @@
       else art.hidden = true;
     });
     setCover(photos[0] || cover);
+    if (image.complete && !image.naturalWidth) image.dispatchEvent(new Event('error'));
     for (const element of [nav, $('.tools'), $('.actions'), $('#birthday')]) {
       element.hidden = false;
     }
