@@ -1,3 +1,4 @@
+import '../content.js';
 import { chromium, webkit } from 'playwright';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -12,6 +13,9 @@ const browser = engine === 'webkit' ? await webkit.launch()
 const reports = 'reports/' + engine;
 await mkdir(reports, { recursive: true });
 const problems = [];
+const { photos, wishes, letter, media: selections, copy, name } = globalThis.gift;
+const count = wishes.length;
+const counter = index => (index % count + 1) + ' / ' + count;
 const check = async (page, label) => {
   if (engine !== 'chromium') return;
   if (!await page.evaluate(() => Boolean(window.axe))) {
@@ -45,7 +49,7 @@ async function visit(page, target = url) {
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await page.locator('iframe').count(), 0);
   assert.equal(await page.locator('#music').getAttribute('aria-pressed'), 'false');
-  assert.equal(await page.locator('nav a[href="#memories"]').isVisible(), false);
+  assert.equal(await page.locator('#memories').isVisible(), photos.length > 0);
   assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
     .filter(entry => entry.name.startsWith('https://')).length), 0);
 }
@@ -77,7 +81,7 @@ try {
     await shot(page, 'cover-' + width);
     if (width === 390) {
       await check(page, 'phone');
-      await page.tap('#seal');
+      await page.tap(photos.length ? '.actions [data-letter]' : '#seal');
       await page.waitForSelector('#letter[open]');
       await page.tap('#letter button');
       await page.tap('.menu');
@@ -100,7 +104,7 @@ try {
         fire('touchstart', 240);
         fire('touchend', 20);
       });
-      assert.equal(await page.textContent('#counter'), '2 / 3');
+      assert.equal(await page.textContent('#counter'), counter(1));
       await shot(page, 'gallery-mobile');
       await page.tap('#viewer form button');
       await page.tap('.menu');
@@ -129,33 +133,38 @@ try {
   await page.focus('.actions [data-letter]');
   await page.keyboard.press('Enter');
   await page.waitForSelector('#letter[open]');
-  assert.equal(await page.locator('#writing p').count(), 4);
+  assert.equal(await page.locator('#writing p').count(), letter.length);
   await shot(page, 'letter');
   await check(page, 'letter');
   await page.keyboard.press('Escape');
   assert.equal(await page.evaluate(() => document.activeElement.matches('.actions button')), true);
-  await page.click('#seal');
+  await page.click(photos.length ? '.actions [data-letter]' : '#seal');
   await page.waitForSelector('#letter[open]');
   await page.keyboard.press('Escape');
   await page.click('nav [data-letter]');
   await page.click('#letter button');
   await page.click('.actions a');
   await page.waitForSelector('nav a[href="#wishes"][aria-current]');
-  assert.equal(await page.locator('.print').count(), 3);
-  await page.waitForFunction(() => [...document.images].every(image => image.naturalWidth > 0));
+  assert.equal(await page.locator('#wishes .print').count(), count);
+  assert.equal(await page.locator('#memories .print').count(), photos.length);
+  await page.waitForFunction(() => document.querySelector('#wishes img')?.naturalWidth > 0);
   await shot(page, 'wishes');
   await check(page, 'wishes');
   await page.locator('.print').first().click();
-  await page.click('#previous');
-  assert.equal(await page.textContent('#counter'), '3 / 3');
-  await page.click('#next');
+  if (count > 1) {
+    await page.click('#previous');
+    assert.equal(await page.textContent('#counter'), counter(count - 1));
+    await page.click('#next');
+  }
   await page.keyboard.press('ArrowRight');
-  assert.equal(await page.textContent('#counter'), '2 / 3');
+  assert.equal(await page.textContent('#counter'), counter(1));
   await page.keyboard.press('ArrowLeft');
-  assert.equal(await page.textContent('#counter'), '1 / 3');
+  assert.equal(await page.textContent('#counter'), counter(0));
   await check(page, 'gallery');
   await page.keyboard.press('Escape');
   for (const print of await page.locator('.print').all()) {
+    await print.scrollIntoViewIfNeeded();
+    await print.locator('img').evaluate(image => image.decode());
     await print.click();
     await page.waitForFunction(() => document.querySelector('#frame img')?.naturalWidth > 0);
     await page.click('#viewer form button');
@@ -178,7 +187,8 @@ try {
   assert.equal(await page.locator('#track').isVisible(), false);
   await page.click('#music');
   await page.waitForSelector('#track');
-  for (const type of ['song', 'video']) {
+  const available = ['song', 'video'].filter(type => selections[type]);
+  for (const type of available) {
     await page.click('[data-player="' + type + '"]');
     await page.frameLocator('#player iframe').getByText('Test player').waitFor();
     assert.equal(await page.locator('#music').getAttribute('aria-pressed'), 'false');
@@ -193,7 +203,7 @@ try {
   await page.click('nav a[href="#wishes"]');
   await page.click('.brand');
   await page.waitForSelector('nav a[href="#home"][aria-current]');
-  assert.equal(requests.length, 2);
+  assert.equal(requests.length, available.length);
   await page.close();
   console.log('Navigation, dialogs, gallery, music position and player lifecycle passed');
 
@@ -210,7 +220,7 @@ try {
   await special.clock.fastForward(5000);
   await special.waitForSelector('#birthday.today', { state: 'attached' });
   assert.equal(await special.locator('#clock').isVisible(), false);
-  assert.match(await special.textContent('#occasion'), /Happy Birthday/);
+  assert.equal(await special.textContent('#occasion'), copy.celebration.replaceAll('{name}', () => name));
   await special.click('#blow');
   await special.waitForSelector('.cake i', { state: 'attached' });
   await special.waitForSelector('.cake i', { state: 'detached' });
@@ -224,7 +234,7 @@ try {
     const js = await readFile('dist/content.js', 'utf8');
     await route.fulfill({ contentType: 'application/javascript', body: js +
       '\ngift.photos = [{ ...gift.wishes[0], thumb: "assets/images/invalid.jpg" }, ' +
-      '{ ...gift.wishes[1], src: "assets/images/invalid.jpg" }];' });
+      '{ ...gift.wishes.at(-1), src: "assets/images/invalid.jpg" }];' });
   });
   await album.route('**/invalid.jpg', route => route.fulfill({ contentType: 'image/jpeg', body: 'broken' }));
   await album.goto(url);
@@ -243,7 +253,7 @@ try {
   const fallback = await setup(390, 844, { javaScriptEnabled: false });
   await fallback.goto(url);
   assert.ok(await fallback.locator('noscript').first().isVisible() ||
-    (await fallback.locator('#home').innerText()).includes('Wishing you'));
+    (await fallback.locator('#home').innerText()).includes(wishes[0].caption));
   assert.equal(await fallback.locator('#seal').isVisible(), false);
   await fallback.close();
   console.log('No-script fallback passed');
