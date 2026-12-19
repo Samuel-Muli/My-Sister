@@ -55,7 +55,7 @@ globalThis.setupPlayers = function setupPlayers({ media, copy, fill, motion, ope
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
       frame.allow = 'fullscreen; picture-in-picture; encrypted-media';
       // Restrict third-party navigation, including links that request another tab.
-      frame.sandbox = 'allow-scripts allow-same-origin allow-presentation';
+      frame.sandbox = 'allow-scripts allow-same-origin';
       frame.className = selection;
       frame.src = item.player;
       slot.append(frame);
