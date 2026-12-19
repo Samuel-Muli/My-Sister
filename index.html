@@ -1,40 +1,181 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <meta name="theme-color" content="pink">
-    <title>Happy Birthday Rosemary!</title>
-    <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Party+MT&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff9ef">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Dear Rosemary — A birthday letter for my sister</title>
+  <meta name="description" content="A letter, three birthday wishes and a little music for my sister. Open the envelope and make a wish.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="For my sister">
+  <meta property="og:description" content="A birthday letter, three wishes and a little music.">
+  <meta property="og:image" content="assets/images/cover-small.jpg">
+  <meta property="og:image:alt" content="An ivory envelope with a rosemary sprig and a burgundy wax seal.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="assets/monogram.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"For my sister","inLanguage":"en"}</script>
+  <script defer src="content.js"></script>
+  <script defer src="scripts/calendar.js"></script>
+  <script defer src="scripts/music.js"></script>
+  <script defer src="scripts/gallery.js"></script>
+  <script defer src="script.js"></script>
 </head>
 <body>
-    <div class="container">
-        <div class="card">
-            <h1>🎉 Happy Birthday, Rosemary! 🎂</h1>
-            <div class="message-container">
-                <p class="moving-text">Wishing you endless joy and laughter! 🥳</p>
-                <p class="moving-text">May all your dreams sparkle like confetti! ✨</p>
-            </div>
+  <a class="skip" href="#home">Skip to greeting</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="sprig" viewBox="0 0 42 50">
+      <path d="M6 47Q24 29 29 4M12 40Q2 34 7 19q2 15 5 21 9-7 20-8-6 6-20 8Zm6-9Q8 21 15 9q0 10 3 22 9-10 20-11-6 8-20 11Zm6-13Q18 10 23 2l1 16q7-8 14-9-4 7-14 9Zm3-6q-1-9 6-11-1 7-6 11Z"/>
+    </symbol>
+    <symbol id="envelope" viewBox="0 0 24 24">
+      <rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="heart" viewBox="0 0 50 44">
+      <path d="M25 41C21 30 1 23 2 10S21 4 24 18c5-15 20-23 23-12 4 13-23 29-22 35Z"/>
+    </symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10M21 9v6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  </svg>
 
-            <div class="media-container"></div>
-
-            <div class="cake">
-                <div class="candles">
-                    <div class="candle"><div class="flame"></div></div>
-                    <div class="candle"><div class="flame"></div></div>
-                    <div class="candle"><div class="flame"></div></div>
-                </div>
-                <div class="frosting"></div>
-            </div>
-        </div>
-        <p id="countdown" class="countdown-style"></p>
+  <header class="bar">
+    <a class="brand" href="#home">
+      <svg aria-hidden="true"><use href="#sprig"/></svg><span data-copy="brand">For my sister</span>
+    </a>
+    <nav hidden id="links" aria-label="Main">
+      <a href="#home" aria-current="location">Home</a>
+      <a href="#wishes">Wishes</a>
+      <a hidden href="#memories">Memories</a>
+      <button type="button" data-letter aria-haspopup="dialog">A letter</button>
+      <a href="#birthday">Birthday</a>
+    </nav>
+    <div class="tools" hidden>
+      <button class="music" id="music" type="button" aria-pressed="false">
+        <svg aria-hidden="true"><use href="#sound"/></svg><span>Play music</span>
+      </button>
+      <button class="menu" type="button" aria-expanded="false" aria-label="Menu" aria-controls="links">
+        <span></span><span></span>
+      </button>
+      <div id="track" hidden>
+        <label for="progress">Music box</label>
+        <input type="range" id="progress" aria-label="Music position" min="0" max="32" step="0.1" value="0">
+      </div>
+      <span id="audio-status" role="status"></span>
     </div>
+  </header>
 
-    <div id="flowers-container"></div>
-    <div id="fireworks-container"></div>
+  <main>
+    <section id="home" class="cover" aria-labelledby="greeting" tabindex="-1">
+      <div id="art">
+        <picture>
+          <source media="(max-width: 720px)" type="image/avif" srcset="assets/images/cover-mobile.avif">
+          <source media="(max-width: 720px)" srcset="assets/images/cover-mobile.jpg">
+          <source media="(max-width: 1200px)" srcset="assets/images/cover-small.jpg">
+          <img src="assets/images/cover.jpg" width="1672" height="941" fetchpriority="high"
+            alt="A rosemary sprig tucked beneath a wax seal on an ivory envelope.">
+        </picture>
+        <button type="button" hidden id="seal" data-letter aria-label="Open the sealed letter" aria-haspopup="dialog"></button>
+      </div>
+      <div class="dedication">
+        <p class="eyebrow date"><span data-date>07 April</span> <i></i> A birthday letter</p>
+        <h1 id="greeting"><span data-copy="greeting">Dear</span> <em><span id="name">Rosemary</span>,</em></h1>
+        <p class="introduction" data-copy="introduction">Of all the things I’m grateful for, one of the sweetest is getting to call you my sister.</p>
+        <div class="actions" hidden>
+          <button type="button" class="primary" data-letter aria-haspopup="dialog">
+            <svg aria-hidden="true"><use href="#envelope"/></svg>Open your letter
+          </button>
+          <a class="text-link" href="#wishes">Explore wishes <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <noscript>
+          <p>Wishing you endless joy and laughter! 🥳</p>
+          <p>May all your dreams sparkle like confetti! ✨</p>
+          <p>Turn on JavaScript to open your letter and hear the music.</p>
+        </noscript>
+      </div>
+    </section>
 
-    <script src="script.js"></script>
+    <section class="collection" id="wishes" aria-labelledby="wishes-heading" hidden>
+      <p class="eyebrow ornament">With all my love</p>
+      <h2 id="wishes-heading" data-copy="wishesHeading"></h2>
+      <div class="prints"></div>
+    </section>
+    <section class="collection" id="memories" aria-labelledby="memories-heading" hidden>
+      <p class="eyebrow ornament">The family album</p>
+      <h2 id="memories-heading" data-copy="albumHeading"></h2>
+      <div class="prints"></div>
+    </section>
+
+    <section id="birthday" aria-labelledby="occasion" hidden>
+      <div class="cake">
+        <svg viewBox="0 0 180 146" role="img" aria-label="A birthday cake with three candles">
+          <g class="flames">
+            <path d="M60 24q-8-2 1-16 8 15-1 16Z"/>
+            <path d="M90 18q-8-2 1-16 8 15-1 16Z"/>
+            <path d="M120 24q-8-2 1-16 8 15-1 16Z"/>
+          </g>
+          <path d="M56 67V29h8v38m22-6V23h8v38m22 6V29h8v38M56 40l8-5m-8 17 8-5m-8 17 8-5M86 34l8-5m-8 17 8-5m-8 17 8-5m22-13 8-5m-8 17 8-5m-8 17 8-5"/>
+          <path d="M24 125V82c0-27 132-27 132 0v43c0 23-132 23-132 0ZM24 82c0 24 132 24 132 0M24 93q11 25 24 6 14 25 28 3 14 26 28 0 14 22 28-3 13 19 24-6M5 125h19m132 0h19"/>
+        </svg>
+      </div>
+      <p data-date class="eyebrow ornament"></p>
+      <h2 id="occasion" aria-live="polite"></h2>
+      <div id="clock" role="timer" aria-label="Time until the birthday">
+        <span><b></b>Days</span><span><b></b>Hours</span><span><b></b>Minutes</span><span><b></b>Seconds</span>
+        <span id="fractions" hidden><b></b>ms</span>
+      </div>
+      <div id="wish-area">
+        <button class="primary" id="blow" type="button">Make a wish</button>
+        <p role="status" id="blessing"></p>
+      </div>
+      <div class="players">
+        <button type="button" data-player="song" aria-haspopup="dialog">
+          <svg aria-hidden="true"><use href="#sound"/></svg><span></span>
+        </button>
+        <button type="button" data-player="video" aria-haspopup="dialog">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8Z"/></svg><span></span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span data-copy="closing"></span>
+    <svg aria-hidden="true"><use href="#heart"/></svg>
+    <a href="#home" class="text-link">Back to top <svg class="up" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </footer>
+
+  <dialog id="letter" aria-labelledby="salutation">
+    <form method="dialog"><button aria-label="Close letter" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></form>
+    <article>
+      <p class="eyebrow date"><span data-date></span><i></i> <span data-copy="brand"></span></p>
+      <h2 id="salutation" data-copy="letterTitle"></h2>
+      <div id="writing"></div>
+      <p class="signature"><span data-copy="closing"></span> <svg aria-hidden="true"><use href="#heart"/></svg></p>
+    </article>
+  </dialog>
+
+  <dialog id="viewer" aria-labelledby="print-title">
+    <form method="dialog"><button aria-label="Close gallery" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></form>
+    <figure>
+      <div id="frame"></div>
+      <figcaption aria-live="polite">
+        <h2 id="print-title"></h2>
+        <p id="caption"></p>
+      </figcaption>
+    </figure>
+    <div class="pager">
+      <button id="previous" type="button" aria-label="Previous image"><svg aria-hidden="true" class="left"><use href="#arrow"/></svg></button>
+      <span id="counter"></span>
+      <button id="next" type="button" aria-label="Next image"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+  </dialog>
+
+  <dialog id="media" aria-labelledby="media-title">
+    <form method="dialog"><button aria-label="Close player" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></form>
+    <h2 id="media-title"></h2>
+    <div id="player"></div>
+    <a id="external" target="_blank" rel="noopener noreferrer"></a>
+  </dialog>
 </body>
 </html>
