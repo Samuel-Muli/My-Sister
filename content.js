@@ -12,6 +12,8 @@ globalThis.gift = {
     letterTitle: 'Dear {name},',
     closing: 'With love, always',
     birthdayHeading: 'Until your birthday',
+    birthdayGreeting: 'Happy Birthday,',
+    birthdayIntro: 'Today is yours. I made you a little film to celebrate the joy of calling you my sister.',
     celebration: 'Happy Birthday, {name}!',
     wishMade: 'May the wish you kept to yourself come true.',
     title: 'Dear {name} — A birthday letter for my sister',
@@ -55,17 +57,19 @@ globalThis.gift = {
   // Each entry takes src, alt, title, caption and optional thumb, mobile and position ('50% 35%').
   photos: [],
 
-  // The music box plays locally. These additional players load only on request.
+  // Local files play first. Optional third-party embeds load only when selected.
   media: {
     song: {
       title: 'Birthday song', site: 'Mdundo',
-      player: 'https://mdundo.com/widget_song/3180651',
-      link: 'https://mdundo.com/song/3180651'
+      src: 'assets/media/birthday.mp3',
+      player: 'https://mdundo.com/widget_song/3180651'
     },
     video: {
       title: 'Birthday video', site: 'YouTube',
-      player: 'https://www.youtube-nocookie.com/embed/5u4xTa3LR2U?rel=0',
-      link: 'https://www.youtube.com/watch?v=5u4xTa3LR2U'
+      src: 'assets/media/birthday.mp4',
+      poster: 'assets/images/birthday.jpg',
+      description: 'Instrumental birthday music. An envelope opens the greeting to Rosemary. A pink flower and the sea carry wishes for joy, laughter and dreams that sparkle. Three candles light up the birthday cake.',
+      player: 'https://www.youtube-nocookie.com/embed/5u4xTa3LR2U?rel=0&playsinline=1'
     }
   }
 };

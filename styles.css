@@ -349,12 +349,6 @@ h1 em { font-size: min(1em, 8em / var(--letters, 8)); }
 #wish-area { margin-top: 2.5rem; }
 #blow { margin: auto; background: var(--paper); color: var(--deep); }
 #blessing { margin-top: 1rem; min-height: 1.8em; font: italic 500 1.65rem/1.25 var(--display); }
-.players { gap: 2rem; margin: .6rem auto 0; }
-.players button { gap: .6rem; min-height: 48px; border-bottom: 1px solid transparent; }
-.players button:hover, #birthday:not(.today) [data-player="song"], .today [data-player="video"] {
-  color: var(--champagne);
-  border-color: currentColor;
-}
 footer { padding: 2rem var(--gutter); gap: .5rem; }
 footer span, .signature { font-size: 1.85rem; font-style: italic; color: var(--wine); }
 footer > svg, .signature svg { color: var(--wine); width: 1.65rem; height: 1.5rem; }
@@ -421,13 +415,6 @@ figcaption { margin: 1.3rem auto 0; max-width: 40rem; }
 #print-title { font-size: clamp(2.1rem, 4vw, 3.5rem); font-style: italic; }
 #caption { margin-top: .6rem; }
 .pager { gap: 1.8rem; padding: 1rem 0 max(1.5rem, env(safe-area-inset-bottom)); }
-#media { width: min(94vw, 52rem); text-align: center; }
-#media h2 { padding: 3rem 3.5rem 1.5rem; }
-#external { display: inline-block; padding: 1.2rem; text-decoration: underline; color: var(--wine); }
-iframe { border: none; display: block; width: 100%; background: #fff; }
-iframe.video { aspect-ratio: 16 / 9; max-height: 60vh; background: #20101b; }
-iframe.song { height: 145px; }
-
 @keyframes settle { from { transform: scale(1.035); } to { transform: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(1.5rem); } to { opacity: 1; transform: none; } }
 @keyframes open { from { opacity: 0; transform: translateY(2rem) rotate(-1deg); } }
@@ -497,7 +484,6 @@ iframe.song { height: 145px; }
   #memories .print:only-child { grid-column: 1; }
   .print strong { margin-top: 1.1rem; }
   #clock span { letter-spacing: .06em; }
-  .players { flex-wrap: wrap; gap: .5rem 1.25rem; font-size: .84rem; }
   #letter article { padding: 3.6rem 1.2rem 2rem; margin: .45rem; }
   .signature { font-size: 1.65rem; }
   footer span { font-size: 1.45rem; }
@@ -516,7 +502,6 @@ iframe.song { height: 145px; }
 @media (max-width: 350px) {
   .music svg { display: none; }
   .actions { flex-direction: column; gap: .35rem; }
-  .players { flex-direction: column; }
 }
 @media (max-width: 400px) and (max-height: 680px) {
   :root { --bar: 3.9rem; }
@@ -526,6 +511,154 @@ iframe.song { height: 145px; }
   .introduction { font-size: .95rem; }
   #art { flex-basis: 14rem; }
 }
+/* On the birthday, the cover becomes the player. Keep the letter within reach. */
+.celebrating { justify-content: space-between; padding-right: 9vw; gap: 3vw; }
+.celebrating #art { opacity: .48; }
+.celebrating #seal, .celebrating .actions a { display: none; }
+.celebrating h1 > span { display: block; font-size: .53em; line-height: 1.15; }
+.celebrating .actions { gap: .7rem 1rem; }
+.celebrating [data-letter] {
+  padding-inline: .8rem;
+  background: none;
+  color: var(--wine);
+  box-shadow: none;
+}
+#premiere {
+  position: relative;
+  width: min(37vw, 58svh, 31rem);
+  padding: .5rem;
+  border: 1px solid #c5a37b;
+  background: #fffbf4;
+  box-shadow: 0 1.4rem 4.5rem #4d182c30;
+}
+#preview {
+  display: block;
+  background: var(--deep);
+  width: 100%;
+  aspect-ratio: 9 / 10;
+  object-fit: contain;
+}
+#premiere-note:not(:empty) { padding: .6rem; font-size: .88rem; text-align: center; }
+.players { gap: .9rem; flex-wrap: wrap; }
+.players button {
+  gap: .6rem;
+  min-height: 52px;
+  padding: .8rem 1.3rem;
+  border-radius: 3rem;
+  border: 1px solid #ebcb9899;
+  transition: color .2s, background .2s;
+}
+.players button:hover, #birthday:not(.today) [data-player="song"], .today [data-player="video"] {
+  color: var(--deep);
+  background: var(--champagne);
+}
+.today [data-player="video"] { order: -1; }
+
+/* Same-page playback. Keep the close control in reach even in landscape. */
+#media {
+  width: min(95vw, 32rem);
+  max-height: 96dvh;
+  text-align: center;
+  border-radius: 1.4rem;
+  padding: 0 1.1rem max(.95rem, env(safe-area-inset-bottom));
+}
+#media h2 { font-size: clamp(1.75rem, 5.8vw, 2.5rem); padding: 1.6rem 2.4rem; }
+#media form button { top: .85rem; right: -.4rem; z-index: 2; }
+#player video, #player audio { display: block; width: 100%; }
+#player video {
+  background: #200e17;
+  max-height: min(60dvh, 34rem);
+  border-radius: .6rem;
+  aspect-ratio: 9 / 10;
+  object-fit: contain;
+}
+#player audio { min-height: 54px; }
+#media[data-kind="song"]:not(.embedded) #player::before {
+  content: "";
+  display: block;
+  width: min(64%, 30dvh);
+  aspect-ratio: 1;
+  background: center / cover url("assets/images/joy.jpg");
+  border-radius: 50%;
+  margin: .2rem auto 1.5rem;
+  box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--rule), 0 .6rem 2.5rem #733a3933;
+}
+#playback-note:not(:empty) { font-size: .92rem; margin-top: 1rem; }
+.player-options { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: .4rem; margin-top: .6rem; }
+.player-options button {
+  color: var(--wine);
+  min-height: 48px;
+  padding: .5rem .8rem;
+  font-size: .94rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .25rem;
+}
+#retry { background: var(--wine); color: white; border-radius: 2rem; padding-inline: 1.5rem; text-decoration: none; }
+#media.embedded[data-kind="video"] { width: min(96vw, 47rem); }
+#player iframe { border: none; display: block; width: 100%; background: white; }
+#player iframe.video { aspect-ratio: 16 / 9; max-height: 60dvh; background: #20101b; }
+#player iframe.song { height: 180px; }
+
+@media (max-width: 720px) {
+  .cover.celebrating {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: .9rem;
+    padding: 1.35rem 4vw 1.6rem;
+  }
+  .celebrating #art { position: absolute; inset: 0; opacity: .16; margin: 0; }
+  .celebrating .dedication { display: contents; }
+  .celebrating h1 { margin: 0 0 .08em; font-size: clamp(3.25rem, min(16vw, 7.9svh), 5.8rem); }
+  .celebrating h1 > span { font-size: .56em; }
+  .celebrating .introduction { order: 5; margin: .4rem auto 0; font-size: .93rem; }
+  .celebrating .actions { order: 4; margin: 0; gap: .1rem .55rem; }
+  .celebrating .actions button { padding: .7rem .8rem; min-height: 48px; font-size: .85rem; gap: .4rem; }
+  #premiere { width: min(82vw, 41svh, 25rem); min-width: 12rem; padding: .3rem; }
+  #media {
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 1.45rem 1.45rem 0 0;
+  }
+  #media.embedded[data-kind="video"] { width: 100%; }
+  #media h2 { padding-block: 1.45rem; }
+  #media form button { top: .65rem; }
+  .players { gap: .65rem; }
+  .players button { min-height: 50px; padding: .78rem .95rem; font-size: .88rem; }
+  #progress { height: 44px; }
+}
+@media (max-width: 400px) {
+  .players { display: grid; grid-template-columns: 1fr; width: min(100%, 18rem); }
+  .celebrating .actions { flex-direction: column; }
+  #reveal { min-width: min(78vw, 17rem); }
+  .celebrating .actions [data-letter] { min-height: 44px; }
+  .cover.celebrating { gap: .6rem; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  :root { --bar: 3.65rem; }
+  .cover.celebrating {
+    flex-direction: row;
+    justify-content: space-evenly;
+    padding: .8rem 4vw;
+    gap: 2vw;
+  }
+  .celebrating .dedication { width: 56%; display: block; padding: 0; text-align: left; }
+  .celebrating .dedication .date { justify-content: flex-start; }
+  .celebrating h1 { font-size: clamp(2.65rem, 13svh, 4rem); margin: .16em 0 .3em; }
+  .celebrating .introduction { display: none; }
+  .celebrating .actions { flex-direction: row; margin: 0; gap: .4rem; justify-content: start; }
+  .celebrating .actions button { min-height: 45px; padding: .65rem .7rem; gap: .4rem; font-size: .84rem; }
+  #premiere { width: min(33vw, 57svh); min-width: 0; padding: .26rem; }
+  #media { max-height: 100dvh; max-width: 100vw; margin: auto; border-radius: .5rem; padding-bottom: .4rem; }
+  #media h2 { padding: 1rem 2.8rem; font-size: 1.55rem; }
+  #media form button { top: .25rem; }
+  #media[data-kind="song"]:not(.embedded) #player::before { display: none; }
+  #player video, #player iframe.video { max-height: calc(100dvh - 8rem); }
+  .player-options { margin-top: .25rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }

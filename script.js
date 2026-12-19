@@ -126,38 +126,7 @@
     dialog.addEventListener('close', () => back.focus({ preventScroll: true }), { once: true });
   }
 
-  function players() {
-    const pause = setupMusic($('#music'), $('#track'), $('#progress'), $('#audio-status'));
-    const dialog = $('#media');
-    const slot = $('#player');
-    const external = $('#external');
-    all('[data-player]').forEach(button => {
-      const item = media[button.dataset.player];
-      if (!item) {
-        button.hidden = true;
-        return;
-      }
-      button.querySelector('span').textContent = item.title;
-      button.addEventListener('click', () => {
-        pause();
-        $('#media-title').textContent = item.title;
-        external.textContent = 'Open on ' + item.site + ' (new tab)';
-        external.href = item.link;
-        const frame = document.createElement('iframe');
-        frame.title = item.title + ' on ' + item.site;
-        frame.referrerPolicy = 'strict-origin-when-cross-origin';
-        frame.allow = 'fullscreen; picture-in-picture; encrypted-media';
-        frame.className = button.dataset.player;
-        frame.src = item.player;
-        slot.replaceChildren(frame);
-        openDialog(dialog, button);
-      });
-    });
-    dialog.addEventListener('close', () => slot.replaceChildren());
-    window.addEventListener('pagehide', () => dialog.close());
-  }
-
-  function birthdayClock() {
+  function birthdayClock(updatePlayers) {
     const units = all('#clock b');
     let celebrating;
     let timeout;
@@ -172,7 +141,9 @@
         $('#clock').classList.toggle('fine', fine);
       }
       if (celebrating !== state.celebrating) {
+        const previous = celebrating;
         celebrating = state.celebrating;
+        updatePlayers(celebrating, previous);
         $('#clock').hidden = celebrating;
         $('#occasion').textContent = fill(celebrating ? copy.celebration : copy.birthdayHeading);
         $('#birthday').classList.toggle('today', celebrating);
@@ -234,7 +205,8 @@
   });
   setupGallery({ wishes, memories: photos }, openDialog);
   navigation();
-  players();
-  birthdayClock();
+  const pauseMusic = setupMusic($('#music'), $('#track'), $('#progress'), $('#audio-status'));
+  const updatePlayers = setupPlayers({ media, copy, fill, motion, openDialog, pauseMusic });
+  birthdayClock(updatePlayers);
   candles();
 })();
