@@ -146,7 +146,7 @@ try {
   await shot(page, 'letter');
   await check(page, 'letter');
   await page.keyboard.press('Escape');
-  assert.equal(await page.evaluate(() => document.activeElement.matches('.actions button')), true);
+  assert.equal(await page.evaluate(() => document.activeElement.matches('.actions [data-letter]')), true);
   await page.click(photos.length ? '.actions [data-letter]' : '#seal');
   await page.waitForSelector('#letter[open]');
   await page.keyboard.press('Escape');
@@ -299,7 +299,7 @@ try {
 
   const local = await setup(1024, 768);
   await visit(local, pathToFileURL(process.cwd() + '/index.html').href);
-  await local.click('.actions button');
+  await local.click('.actions [data-letter]');
   await local.waitForSelector('#letter[open]');
   await local.close();
   console.log('Direct file launch passed');

@@ -38,8 +38,8 @@ jobs:
         run: |
           node tests/playback.mjs chromium
           node tests/browser.mjs chromium
-      - name: Check original providers
-        if: always() && steps.chrome.outcome != 'skipped'
+      - name: Check original providers on a manual run
+        if: github.event_name == 'workflow_dispatch'
         continue-on-error: true
         run: node tests/providers.mjs
       - name: WebKit and mobile layouts
