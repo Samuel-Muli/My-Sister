@@ -16,15 +16,26 @@ if (date.getMonth() !== birthday.month - 1 || date.getDate() !== birthday.day) {
 if (!name.trim() || !wishes.length || !config.letter.length) {
   throw Error('Add a name, at least one wish and a letter in content.js.');
 }
-for (const item of Object.values(media).filter(Boolean)) {
-  if (![item.link, item.player].every(url => new URL(url).protocol === 'https:')) {
-    throw Error('Media links must use HTTPS.');
+const files = new Set(['styles.css', 'script.js', 'content.js', 'scripts/calendar.js',
+  'scripts/music.js', 'scripts/players.js', 'scripts/gallery.js', 'assets/monogram.svg',
+  'assets/fonts/cormorant-garamond-OFL.txt', 'assets/fonts/dm-sans-OFL.txt']);
+for (const [type, item] of Object.entries(media)) {
+  if (!item) continue;
+  const supported = type === 'song' ? /\.(mp3|m4a|ogg)$/i : /\.(mp4|webm)$/i;
+  if (!/^assets\/media\/[\w./-]+$/.test(item.src) || !supported.test(item.src)) {
+    throw Error('Set a local ' + type + ' file under assets/media/ in content.js.');
+  }
+  files.add(item.src);
+  if (item.player && new URL(item.player).protocol !== 'https:') {
+    throw Error('Use HTTPS for optional embedded players.');
+  }
+  if (item.poster) {
+    if (!/^assets\/images\/[\w./-]+\.(jpe?g|png|webp|avif)$/i.test(item.poster)) {
+      throw Error('Use a local video poster under assets/images/.');
+    }
+    files.add(item.poster);
   }
 }
-
-const files = new Set(['styles.css', 'script.js', 'content.js', 'scripts/calendar.js',
-  'scripts/music.js', 'scripts/gallery.js', 'assets/monogram.svg',
-  'assets/fonts/cormorant-garamond-OFL.txt', 'assets/fonts/dm-sans-OFL.txt']);
 const css = await readFile(resolve(root, 'styles.css'), 'utf8');
 for (const [, path] of css.matchAll(/url\("([^"]+)"\)/g)) files.add(path);
 for (const image of [cover, ...wishes, ...photos]) {

@@ -20,6 +20,7 @@
   <script defer src="scripts/calendar.js"></script>
   <script defer src="scripts/music.js"></script>
   <script defer src="scripts/gallery.js"></script>
+  <script defer src="scripts/players.js"></script>
   <script defer src="script.js"></script>
 </head>
 <body>
@@ -36,6 +37,7 @@
       <path d="M25 41C21 30 1 23 2 10S21 4 24 18c5-15 20-23 23-12 4 13-23 29-22 35Z"/>
     </symbol>
     <symbol id="sound" viewBox="0 0 24 24"><path d="M3 10v4m4.5-8v12M12 3v18m4.5-14v10M21 9v6"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3" d="M8 5v14M16 5v14"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
   </svg>
 
@@ -79,9 +81,12 @@
       </div>
       <div class="dedication">
         <p class="eyebrow date"><span data-date>07 April</span> <i></i> A birthday letter</p>
-        <h1 id="greeting"><span data-copy="greeting">Dear</span> <em><span id="name">Rosemary</span>,</em></h1>
+        <h1 id="greeting"><span data-copy="greeting">Dear</span> <em><span id="name">Rosemary</span><span id="punctuation">,</span></em></h1>
         <p class="introduction" data-copy="introduction">Of all the things I’m grateful for, one of the sweetest is getting to call you my sister.</p>
         <div class="actions" hidden>
+          <button type="button" class="primary" id="reveal" aria-controls="premiere" hidden>
+            <svg aria-hidden="true"><use href="#sound"/></svg><span>Play birthday film</span>
+          </button>
           <button type="button" class="primary" data-letter aria-haspopup="dialog">
             <svg aria-hidden="true"><use href="#envelope"/></svg>Open your letter
           </button>
@@ -92,6 +97,10 @@
           <p>May all your dreams sparkle like confetti! ✨</p>
           <p>Turn on JavaScript to open your letter and hear the music.</p>
         </noscript>
+      </div>
+      <div id="premiere" hidden>
+        <video id="preview" muted playsinline controls preload="none" aria-label="Birthday film" aria-describedby="film-description"></video>
+        <p id="premiere-note" role="status"></p>
       </div>
     </section>
 
@@ -171,11 +180,16 @@
     </div>
   </dialog>
 
+  <p id="film-description" hidden></p>
   <dialog id="media" aria-labelledby="media-title">
     <form method="dialog"><button aria-label="Close player" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></form>
     <h2 id="media-title"></h2>
     <div id="player"></div>
-    <a id="external" target="_blank" rel="noopener noreferrer"></a>
+    <p id="playback-note" role="status"></p>
+    <div class="player-options">
+      <button type="button" id="retry" hidden>Try again</button>
+      <button type="button" id="switch-player" hidden></button>
+    </div>
   </dialog>
 </body>
 </html>

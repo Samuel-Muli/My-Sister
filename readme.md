@@ -8,13 +8,20 @@ A birthday letter for Rosemary. The original greeting now opens like a piece of 
 
 ## Open the gift
 
-Open `index.html` in a current browser. No installation or account is required for the local gift. For a local server, run `python -m http.server 8000` in the repository and visit [localhost](http://localhost:8000/). On Windows you can use `py -m http.server 8000`.
+Open `index.html` in a current browser. The local song and film work without an account or internet access when all the files are present. To test a hosted copy with seeking, use Node.js 22 or later, run `node tools/build.mjs` followed by `node tools/serve.mjs` and visit [the local preview](http://127.0.0.1:4173/dist/).
 
-- Tap the wax seal, use **Open your letter** or choose **A letter** in the menu. Escape or the close button returns to the page.
+- Use **Open your letter** or choose **A letter** in the menu. On the stationery cover you can also tap the seal. Escape or the close button returns to the page.
 - **Wishes** opens a collection of still lifes. Select a print to enlarge it, then swipe, press the arrow keys or use the previous and next buttons.
-- **Play music** starts a quiet, locally synthesized 32-second loop. Scrub with the slider. Pause with the same button. Hiding the tab or opening an external player stops the tune.
+- **Play music** starts a quiet, locally synthesized 32-second loop. Scrub with the slider. Pause with the same button. Hiding the tab or starting another player pauses the tune.
 - **Birthday** counts down to April 7 at local midnight and celebrates for the entire day. Make a wish to blow out the three candles. Relight them to repeat the effect.
-- **Birthday song** and **Birthday video** open the original Mdundo and YouTube selections on demand. Each has a direct link. The page does not preload a player or request audio on arrival.
+- **Birthday song** and **Birthday video** play the bundled MP3 and MP4 directly in the page. On phones, playback controls open at the bottom. Use the native controls to pause and seek, or **Play again** after the last note. Closing the player stops it.
+- **Play original here** switches to the original Mdundo or YouTube embed in the same player. It needs a connection. To return, tap **Play the local song** or **Play the local video**. No player can open a new tab.
+
+### April 7
+
+The cover changes to **Happy Birthday, Rosemary!** and shows a 20-second vertical film. The preview starts silently once when visible, if the browser permits motion and autoplay. **Play with sound** restarts the film from the first note. Reduced motion and autoplay restrictions keep playback under the visitor’s control. The letter remains accessible. The stationery cover returns on April 8.
+
+[Birthday view on a phone](docs/birthday-phone.jpg) · [Landscape playback](docs/birthday-landscape.jpg)
 
 Motion follows the device’s reduced-motion preference. The letter and the gallery use native dialogs with keyboard focus management. The cover and first two greetings remain readable with JavaScript disabled.
 
@@ -47,6 +54,12 @@ The first photo becomes the cover portrait. The stationery cover returns when th
 
 Everything committed here is public, including text inside closed dialogs, original images and past revisions. Only use material you have permission to share. External providers receive requests when you open their players.
 
+### Audio and video
+
+The original site referenced two third-party recordings. Those selections remain embedded and subject to provider availability. This edition includes two newly arranged instrumental versions of Happy Birthday. The local film combines one arrangement with the envelope, flower, sea and cake prints and a greeting to Rosemary. The bundled recordings are separate from the provider recordings.
+
+To personalize the media, save approved files under `assets/media/` and edit `media.song.src` and `media.video.src` in `content.js`. Use MP3 for music and H.264 video with AAC in an MP4 container for phones. The film includes Rosemary’s name in the frames, so replace it when changing the recipient. Update the poster and accessible description too. Each optional `player` is an HTTPS embed URL. Remove that property to keep the local player alone.
+
 ## Release a static copy
 
 Use Node.js 22 or later. The build needs no npm packages.
@@ -57,7 +70,7 @@ node tools/build.mjs
 
 A successful pull request check also provides a `for-my-sister` download for 14 days in the Actions run. Unzip it before opening `index.html`.
 
-The build validates the date, local references and media configuration. It recreates `dist/` with only the site, referenced assets and font licenses. It also updates the static fallback, document title and structured metadata from the configuration. Publish the **contents of `dist/`** to an HTTPS static host. Keep the directory structure intact, including under a project subpath.
+The build validates the date, local references and media configuration. It recreates `dist/` with only the site, referenced assets and font licenses. It also updates the static fallback, document title and structured metadata from the configuration. Publish the **contents of `dist/`** to an HTTPS static host. Keep the directory structure intact, including under a project subpath. Serve MP3 as `audio/mpeg` and MP4 as `video/mp4`. Enable HTTP byte ranges (206 responses) for reliable seeking and iPhone playback.
 
 For full social previews set `SITE_URL` to your actual HTTPS directory, including a trailing slash, before building. These example domains are placeholders.
 
@@ -78,11 +91,12 @@ Without it the social image is relative and the build omits a canonical URL. No 
 | --- | --- |
 | `index.html`, `styles.css` | Semantic page, inline icons, dialogs, paper and ink palette, layout and motion |
 | `content.js` | Editable copy and media |
-| `script.js` | Personalization, navigation, player lifecycle, clock and candles |
+| `script.js` | Personalization, navigation, clock and candles |
+| `scripts/players.js` | Inline players, original embeds and birthday premiere |
 | `scripts/calendar.js` | Local calendar and birthday transitions |
 | `scripts/music.js`, `scripts/gallery.js` | Audio and full-screen gallery controls |
 | `assets/` | Local artwork, monogram, Cormorant Garamond and DM Sans with OFL licenses |
-| `tools/build.mjs` | Static production output |
+| `tools/build.mjs`, `tools/serve.mjs` | Static output and local preview with byte ranges |
 | `tests/`, `.github/workflows/quality.yml` | Calendar, browser, accessibility and Lighthouse checks |
 
 ### Checks
@@ -94,20 +108,22 @@ npm install --no-save --no-package-lock playwright@1.56.1 axe-core@4.11.0 lighth
 npx playwright install chromium webkit
 ```
 
-Start `python -m http.server 4173 --bind 127.0.0.1` from the repository root and use a second terminal.
+Start `node tools/serve.mjs` from the repository root and use a second terminal.
 
 ```sh
+node tests/playback.mjs chromium
+node tests/playback.mjs webkit
 node tests/browser.mjs chromium
 node tests/browser.mjs webkit
 npx lighthouse http://127.0.0.1:4173/dist/ --output=html --output-path=reports/lighthouse.html
 ```
 
-The build tests check personalization, invalid dates, missing files, social previews and subpaths. The browser tests exercise the production directory, direct file launch, eight viewport sizes, the letter, keyboard navigation, a simulated swipe, photo errors, reduced motion, audio progress, date changes and candle cleanup. Chromium also runs axe. The deterministic player tests use intercepted iframe responses. They check URLs, controls and teardown independently of third-party streaming availability. For a separate live probe, run `node tests/providers.mjs` with the server running. This contacts both providers. Check streaming and device audio manually before sharing. CI attaches screenshots and a Lighthouse report to each run for seven days.
+The build tests check personalization, invalid dates, missing files, social previews and subpaths. The browser tests exercise the production directory, direct file launch, eight viewport sizes, the letter, keyboard navigation, a simulated swipe, photo errors, reduced motion, audio progress, date changes and candle cleanup. Chromium also runs axe. Playback tests verify actual progress, seeking, replay, inline video, sound state, reduced motion and cleanup using the release files. The deterministic checks intercept requests to optional provider frames. Manual workflow runs also include a live provider probe. For a separate live probe, run `node tests/providers.mjs` with the server running. This contacts both providers. Check streaming and device audio manually before sharing. CI attaches screenshots and a Lighthouse report to each run for seven days.
 
 ### Troubleshooting
 
 - **No sound**. Press Play music after opening the page. Check your device volume and tab settings. The music box needs Web Audio. The external players need internet access and may depend on browser settings and provider availability.
-- **A player is blank**. Try the direct link in its dialog. Use an HTTP or HTTPS origin when testing embeds. A file opened directly may lack a usable referrer.
+- **An online player is blank**. Switch back to local playback. Test embeds from HTTP or HTTPS, as direct file access may lack a usable referrer. If the local player fails, verify that the media folder was deployed, the server supports ranges and the files are in supported formats.
 - **A photo is missing**. Match the filename case exactly, rebuild and check that the referenced image is in `dist/assets/`. Use the album viewer to inspect an uncropped portrait.
 - **The date looks different**. The clock follows the visitor’s local timezone and device calendar. April 8 starts the next countdown.
 

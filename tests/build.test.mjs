@@ -34,6 +34,16 @@ test('personalization reaches the fallback and keeps family photos out of social
   assert.ok(html.includes('<img src="' + settings.photos[0].src + '"'));
   assert.ok(html.includes('property="og:image" content="' + site + (settings.cover.small || settings.cover.src) + '"'));
   assert.ok(html.includes('rel="canonical" href="' + site + '"'));
+  for (const item of Object.values(settings.media).filter(Boolean)) {
+    const built = await readFile(join(root, 'dist', item.src));
+    assert.deepEqual(built, await readFile(item.src));
+  }
+  const song = settings.media.song;
+  settings.media.song = { src: 'assets/media/missing-test-song.mp3' };
+  assert.match((await run(site)).stderr, /missing-test-song/);
+  settings.media.song = { src: 'https://example.org/song.mp3' };
+  assert.match((await run(site)).stderr, /local song/);
+  settings.media.song = song;
   assert.equal((await run('http://example.org/')).status, 1);
   settings.birthday.day = 30;
   assert.match((await run(site)).stderr, /Invalid birthday/);

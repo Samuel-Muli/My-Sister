@@ -11,13 +11,15 @@ try {
     const trigger = page.locator('[data-player="' + type + '"]');
     if (!await trigger.isVisible()) continue;
     await trigger.click();
+    if (!await page.locator('#switch-player').isVisible()) {
+      await page.locator('#media form button').click();
+      continue;
+    }
+    await page.locator('#switch-player').click();
     const frame = page.frameLocator('#player iframe');
     const embed = await page.locator('#player iframe').getAttribute('src');
     const probe = await page.request.get(embed, { timeout: 8000 }).catch(() => null);
     console.log('Provider', type, 'embed HTTP', probe?.status() || 'unavailable');
-    const link = await page.locator('#external').getAttribute('href');
-    const response = await page.request.get(link, { timeout: 9000 }).catch(() => null);
-    console.log('Provider', type, 'direct link HTTP', response?.status() || 'unavailable');
     try {
       const play = frame.locator('button.ytp-large-play-button, button[aria-label^="Play"], ' +
         'button[title^="Play"], .play, #play, .fa-play, .jp-play, [class*="play-btn"], [id*="play-button"]').first();
@@ -44,7 +46,7 @@ try {
         return body.querySelector('button, [role="button"], audio, video') ? 'player present' : 'no native controls detected';
       }, undefined, { timeout: 2000 }).catch(() => 'frame unavailable');
       console.log('Provider', type, issue);
-      await page.locator('#media button').click();
+      await page.locator('#media form button').click();
     }
   }
 } finally {
